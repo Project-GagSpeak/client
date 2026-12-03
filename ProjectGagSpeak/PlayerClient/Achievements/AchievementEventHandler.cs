@@ -96,6 +96,7 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
 
         Mediator.Subscribe<EmoteDetected>(this, _ => OnEmoteExecuted(_.ID, _.CallerAddr, _.TargetAddr));
         Mediator.Subscribe<ClientKnockedBack>(this, _ => OnClientKnockedBack());
+        Mediator.Subscribe<HcStateCacheChanged>(this, _ => (ClientAchievements.SaveData[Achievements.BlindLeadingTheBlind.Id] as ConditionalAchievement)?.CheckCompletion());
 
         Mediator.Subscribe<GPoseStartMessage>(this, _ => (ClientAchievements.SaveData[Achievements.SayMmmph.Id] as ConditionalProgressAchievement)?.BeginConditionalTask());
         Mediator.Subscribe<GPoseEndMessage>(this, _ => (ClientAchievements.SaveData[Achievements.SayMmmph.Id] as ConditionalProgressAchievement)?.FinishConditionalTask());
@@ -549,7 +550,7 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
     {
         if (state is NewState.Enabled)
         {
-            // nothing for applied yet.
+            (ClientAchievements.SaveData[Achievements.BlindLeadingTheBlind.Id] as ConditionalAchievement)?.CheckCompletion();
         }
         else if (state is NewState.Locked)
         {
@@ -685,6 +686,7 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
     {
         if (state is NewState.Enabled)
         {
+            (ClientAchievements.SaveData[Achievements.BlindLeadingTheBlind.Id] as ConditionalAchievement)?.CheckCompletion();
             // if we enabled a set on someone else
             if (enactor == MainHub.UID)
             {
@@ -950,6 +952,7 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
 
             // Handle tracking for all achievements that we need to initialize the follow command on another pair for.
             (ClientAchievements.SaveData[Achievements.AllTheCollarsOfTheRainbow.Id] as ProgressAchievement)?.IncrementProgress();
+            (ClientAchievements.SaveData[Achievements.BlindLeadingTheBlind.Id] as ConditionalAchievement)?.CheckCompletion();
 
             // Handle the tracking start for the pair we just forced to follow, using our affectedUID as the item to track.
             // (We do this so that if another pair enacts the disable we still remove it.)

@@ -134,6 +134,9 @@ public class AchievementsService : DisposableMediatorSubscriberBase, IHostedServ
         _updateLoopTask = RunPeriodicUpdate(_updateLoopCTS!.Token);
     }
 
+    private static bool KinksterHasTrait(Kinkster k, Traits trait)
+        => (k.LightCache.Restraints.GetValueOrDefault(k.ActiveRestraint.Identifier)?.BaseTraits.HasAny(trait) ?? false)
+        || k.ActiveRestrictions.Restrictions.Any(r => k.LightCache.Restrictions.GetValueOrDefault(r.Identifier)?.Traits.HasAny(trait) ?? false);
 
     private Task OnCompletion(int id, string title)
     {
@@ -486,16 +489,8 @@ public class AchievementsService : DisposableMediatorSubscriberBase, IHostedServ
         }, DurationTimeUnit.Minutes, (id, name) => OnCompletion(id, name).ConfigureAwait(false), prefix: "Walked for", suffix: "In a Major City");
 
         _saveData.AddConditional(AchievementModuleKind.Hardcore, Achievements.BlindLeadingTheBlind,
-            () =>
-            {
-                // I still dont know how to fetch kinkster info reliably yet.
-
-                // This is temporarily impossible until i can make fetching active traits from pairs less cancer to handle.
-                /*                if ((_traits.FinalTraits & Traits.Blindfolded) != 0)
-                                    if (_pairs.DirectPairs.Any(x => x.PairGlobals.IsFollowing() && x.LastLightStorage.IsBlindfolded()))
-                                        return true;*/
-                return false;
-            }, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Blind Pairs Led");
+            () => _traits.FinalTraits.HasAny(Traits.Blindfolded) && _pairs.DirectPairs.Any(k => k.PairHardcore.IsEnabled(HcAttribute.Follow)
+                && k.PairHardcore.Enactor(HcAttribute.Follow) == MainHub.UID && KinksterHasTrait(k, Traits.Blindfolded)), (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Blind Pairs Led");
 
         _saveData.AddConditional(AchievementModuleKind.Hardcore, Achievements.WhatAView, () => _traits.FinalTraits.HasAny(Traits.Blindfolded), (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Blind Lookouts Performed");
 
@@ -557,8 +552,7 @@ public class AchievementsService : DisposableMediatorSubscriberBase, IHostedServ
             () => _restraints.AppliedRestraint is not null, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Slaps Received");
 
         bool TargetIsImmobile() => _pairs.DirectPairs.Any(k => k.PlayerObjectId == Svc.Targets.Target?.GameObjectId
-            && (k.PairHardcore.IsEnabled(HcAttribute.EmoteState) || (k.LightCache.Restraints.GetValueOrDefault(k.ActiveRestraint.Identifier)?.BaseTraits.HasAny(Traits.Immobile) ?? false)
-                || k.ActiveRestrictions.Restrictions.Any(r => k.LightCache.Restrictions.GetValueOrDefault(r.Identifier)?.Traits.HasAny(Traits.Immobile) ?? false)));
+            && (k.PairHardcore.IsEnabled(HcAttribute.EmoteState) || KinksterHasTrait(k, Traits.Immobile)));
         _saveData.AddConditional(AchievementModuleKind.Generic, Achievements.WithAKissGoodbye,
             TargetIsImmobile, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Dotes to Helpless Kinksters", "Gave");
 
