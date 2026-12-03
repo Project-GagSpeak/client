@@ -556,43 +556,14 @@ public class AchievementsService : DisposableMediatorSubscriberBase, IHostedServ
         _saveData.AddConditional(AchievementModuleKind.Generic, Achievements.ICantBelieveYouveDoneThis,
             () => _restraints.AppliedRestraint is not null, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Slaps Received");
 
-        _saveData.AddConditional(AchievementModuleKind.Generic, Achievements.WithAKissGoodbye, () =>
-        {
-            var targetIsImmobile = false;
-            // We can get this in a way easier way now, but fix later.
-            //if (_pairs.GetVisiblePairGameObjects().Any(x => x.GameObjectId == Svc.Targets.Target?.GameObjectId))
-            //{
-            //    Logger.LogTrace("Target is visible in the pair manager, checking if they are gagged.", LogFilter.Achievements);
-            //    var targetPair = _pairs.DirectPairs.FirstOrDefault(x => x.VisiblePairGameObject?.GameObjectId == Svc.Targets.Target?.GameObjectId);
-            //    if (targetPair is not null)
-            //    {
-            //        Logger.LogTrace("Target is in the direct pairs, checking if they are gagged.", LogFilter.Achievements);
-            //        // store if they are stuck emoting.
-            //        targetIsImmobile = targetPair.PairHardcore.IsEnabled(HcAttribute.EmoteState);
-            //        // TODO:
-            //        // we can add restraint trait alternatives later, but wait until later when we restructure how we manage pair information.
-            //    }
-            //}
-            return targetIsImmobile;
-        }, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Dotes to Helpless Kinksters", "Gave");
+        bool TargetIsImmobile() => _pairs.DirectPairs.Any(k => k.PlayerObjectId == Svc.Targets.Target?.GameObjectId
+            && (k.PairHardcore.IsEnabled(HcAttribute.EmoteState) || (k.LightCache.Restraints.GetValueOrDefault(k.ActiveRestraint.Identifier)?.BaseTraits.HasAny(Traits.Immobile) ?? false)
+                || k.ActiveRestrictions.Restrictions.Any(r => k.LightCache.Restrictions.GetValueOrDefault(r.Identifier)?.Traits.HasAny(Traits.Immobile) ?? false)));
+        _saveData.AddConditional(AchievementModuleKind.Generic, Achievements.WithAKissGoodbye,
+            TargetIsImmobile, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Dotes to Helpless Kinksters", "Gave");
 
-        _saveData.AddConditionalProgress(AchievementModuleKind.Generic, Achievements.ProlificPetter, 10, () =>
-        {
-            var targetIsImmobile = false;
-            // We can get this in a way easier way now, but fix later.
-            //if (_pairs.GetVisiblePairGameObjects().Any(x => x.GameObjectId == Svc.Targets.Target?.GameObjectId))
-            //{
-            //    var targetPair = _pairs.DirectPairs.FirstOrDefault(x => x.VisiblePairGameObject?.GameObjectId == Svc.Targets.Target?.GameObjectId);
-            //    if (targetPair is not null)
-            //    {
-            //        // store if they are stuck emoting.
-            //        targetIsImmobile = targetPair.PairHardcore.IsEnabled(HcAttribute.EmoteState);
-            //        // TODO:
-            //        // we can add restraint trait alternatives later, but wait until later when we restructure how we manage pair information.
-            //    }
-            //}
-            return targetIsImmobile;
-        }, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Helpless Kinksters", "Pet", false);
+        _saveData.AddConditionalProgress(AchievementModuleKind.Generic, Achievements.ProlificPetter, 10,
+            TargetIsImmobile, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Helpless Kinksters", "Pet", false);
 
         _saveData.AddConditionalProgress(AchievementModuleKind.Generic, Achievements.EscapedPatient, 10, () => PlayerData.InPvP && (_restraints.AppliedRestraint is not null || _remoteService.IsClientBeingBuzzed),
             (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Frontline Players Slain", "", false);

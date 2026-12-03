@@ -1136,9 +1136,9 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
                     (ClientAchievements.SaveData[Achievements.VulnerableVibrations.Id] as ConditionalAchievement)?.CheckCompletion();
                 break;
 
-            case 105: // Stroke
-                if (callerObj->ObjectIndex is 0 && targetObj != null && targetObj->ObjectIndex is 0)
-                    (ClientAchievements.SaveData[Achievements.ProlificPetter.Id] as ConditionalAchievement)?.CheckCompletion();
+            case 105: // Pet
+                if (callerObj->ObjectIndex is 0 && targetObj != null && targetObj->ObjectIndex is not 0)
+                    (ClientAchievements.SaveData[Achievements.ProlificPetter.Id] as ConditionalProgressAchievement)?.CheckTaskProgress();
                 break;
 
             case 111: // Slap
