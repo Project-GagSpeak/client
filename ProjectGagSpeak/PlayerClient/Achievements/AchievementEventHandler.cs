@@ -77,7 +77,6 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
         _events.Subscribe(UnlocksEvent.ClientOneHp, () => (ClientAchievements.SaveData[Achievements.BoundgeeJumping.Id] as ConditionalAchievement)?.CheckCompletion());
         _events.Subscribe<InputChannel, string>(UnlocksEvent.GaggedChatSent, OnClientGaggedChatMessage);
         _events.Subscribe<Kinkster, InputChannel, string>(UnlocksEvent.KinksterGaggedChatSent, OnKinksterGaggedChatMessage);
-        _events.Subscribe(UnlocksEvent.TutorialCompleted, () => (ClientAchievements.SaveData[Achievements.TutorialComplete.Id] as ProgressAchievement)?.IncrementProgress());
         _events.Subscribe(UnlocksEvent.PairAdded, OnPairAdded);
         _events.Subscribe(UnlocksEvent.PresetApplied, () => (ClientAchievements.SaveData[Achievements.BoundaryRespecter.Id] as ProgressAchievement)?.IncrementProgress());
         _events.Subscribe(UnlocksEvent.GlobalSent, () => (ClientAchievements.SaveData[Achievements.HelloKinkyWorld.Id] as ProgressAchievement)?.IncrementProgress());
@@ -93,6 +92,7 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
         Mediator.Subscribe<PlayerLatestActiveItems>(this, (msg) => OnCharaOnlineCleanupForLatest(msg.User, msg.GagsInfo, msg.RestrictionsInfo, msg.RestraintInfo));
         Mediator.Subscribe<KinksterRendered>(this, _ => OnPairVisible());
         Mediator.Subscribe<CommendationsIncreasedMessage>(this, (msg) => OnCommendationsGiven(msg.amount));
+        Mediator.Subscribe<ConnectedMessage>(this, _ => (ClientAchievements.SaveData[Achievements.TutorialComplete.Id] as ProgressAchievement)?.IncrementProgress());
 
         Mediator.Subscribe<EmoteDetected>(this, _ => OnEmoteExecuted(_.ID, _.CallerAddr, _.TargetAddr));
         Mediator.Subscribe<ClientKnockedBack>(this, _ => OnClientKnockedBack());
@@ -143,7 +143,6 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
         _events.Unsubscribe(UnlocksEvent.ClientSlain, () => (ClientAchievements.SaveData[Achievements.BadEndHostage.Id] as ConditionalAchievement)?.CheckCompletion());
         _events.Unsubscribe<InputChannel, string>(UnlocksEvent.GaggedChatSent, OnClientGaggedChatMessage);
         _events.Unsubscribe<Kinkster, InputChannel, string>(UnlocksEvent.KinksterGaggedChatSent, OnKinksterGaggedChatMessage);
-        _events.Unsubscribe(UnlocksEvent.TutorialCompleted, () => (ClientAchievements.SaveData[Achievements.TutorialComplete.Id] as ProgressAchievement)?.CheckCompletion());
         _events.Unsubscribe(UnlocksEvent.PairAdded, OnPairAdded);
         _events.Unsubscribe(UnlocksEvent.PresetApplied, () => (ClientAchievements.SaveData[Achievements.BoundaryRespecter.Id] as ProgressAchievement)?.IncrementProgress());
         _events.Unsubscribe(UnlocksEvent.GlobalSent, () => (ClientAchievements.SaveData[Achievements.HelloKinkyWorld.Id] as ProgressAchievement)?.IncrementProgress());
