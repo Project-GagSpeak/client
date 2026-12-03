@@ -95,6 +95,7 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
         Mediator.Subscribe<CommendationsIncreasedMessage>(this, (msg) => OnCommendationsGiven(msg.amount));
 
         Mediator.Subscribe<EmoteDetected>(this, _ => OnEmoteExecuted(_.ID, _.CallerAddr, _.TargetAddr));
+        Mediator.Subscribe<ClientKnockedBack>(this, _ => OnClientKnockedBack());
 
         Mediator.Subscribe<GPoseStartMessage>(this, _ => (ClientAchievements.SaveData[Achievements.SayMmmph.Id] as ConditionalProgressAchievement)?.BeginConditionalTask());
         Mediator.Subscribe<GPoseEndMessage>(this, _ => (ClientAchievements.SaveData[Achievements.SayMmmph.Id] as ConditionalProgressAchievement)?.FinishConditionalTask());
@@ -1262,44 +1263,9 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
         (ClientAchievements.SaveData[Achievements.ChainsCantHoldMe.Id] as ConditionalProgressAchievement)?.CheckTaskProgress(1);
     }
 
-
-    //// We need to check for knockback effects in gold sacuer. (Turned off for now, action effects not currently binded to events.
-    //private void OnActionEffectEvent(List<ActionEffectEntry> actionEffects)
-    //{
-
-    //    // Check if client player is null
-    //    if (!PlayerData.IsPresent)
-    //        return;
-
-    //    // Return if not in the gold saucer
-    //    if (PlayerContent.TerritoryID is not 144)
-    //        return;
-
-    //    // Check if the GagReflex achievement is already completed
-    //    var gagReflexAchievement = ClientAchievements.SaveData[Achievements.GagReflex.Id] as ProgressAchievement;
-    //    if (gagReflexAchievement is null || gagReflexAchievement.IsCompleted)
-    //    {
-    //        Logger.LogInformation("GagReflex achievement is already completed or is null");
-    //        return;
-    //    }
-
-    //    Logger.LogInformation("Current State: [GateDirectorValid]: " + Content.GateDirectorIsValid
-    //        + " [GateType]: " + Content.GetActiveGate()
-    //        + " [Flags]: " + Content.GetGateFlags()
-    //        + " [InGateWithKB] " + Content.IsInGateWithKnockback());
-
-    //    // Check if the player is in a gate with knockback
-    //    if (!Content.IsInGateWithKnockback())
-    //    {
-    //        Logger.LogInformation("Player is not in a gate with knockback");
-    //        return;
-    //    }
-
-    //    // Check if any effects were a knockback effect targeting the local player
-    //    if (actionEffects.Any(x => x.Type == LimitedActionEffectType.Knockback && x.TargetID == PlayerData.ObjectId))
-    //    {
-    //        // Increment progress if the achievement is not yet completed
-    //        gagReflexAchievement.IncrementProgress();
-    //    }
-    //}
+    private void OnClientKnockedBack()
+    {
+        if (PlayerContent.TerritoryID is 144 && (_gags.ServerGagData?.IsGagged() ?? false) && Content.IsInGateWithKnockback())
+            (ClientAchievements.SaveData[Achievements.GagReflex.Id] as ProgressAchievement)?.IncrementProgress();
+    }
 }
