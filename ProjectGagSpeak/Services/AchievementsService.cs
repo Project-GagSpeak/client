@@ -349,17 +349,13 @@ public class AchievementsService : DisposableMediatorSubscriberBase, IHostedServ
             return _restraints.AppliedRestraint is not null && _traits.FinalTraits.HasAny(Traits.Blindfolded);
         }, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Hardcore Trials Cleared");
 
-        // While actively moving, incorrectly guess a restraint lock while gagged (Secret)
+        // While running and unrestrained, incorrectly guess a gag's lock password.
         _saveData.AddConditional(AchievementModuleKind.Wardrobe, Achievements.RunningGag, () =>
         {
             unsafe
             {
-                var gameControl = FFXIVClientStructs.FFXIV.Client.Game.Control.Control.Instance();
-                var movementByte = gameControl->IsWalking; // Marshal.ReadByte((nint)gameControl, 30243); If using this, its walking when 1?
-                var movementDetection = AgentMap.Instance();
-                var result = movementDetection->IsPlayerMoving;
-                Svc.Logger.Information("IsPlayerMoving Result: " + result + " || IsWalking Byte: " + movementByte);
-                return (_gags.ServerGagData?.IsGagged() ?? false) && _restraints.AppliedRestraint is not null && result && movementByte;
+                return (_gags.ServerGagData?.IsGagged() ?? false) && _restraints.AppliedRestraint is null
+                    && AgentMap.Instance()->IsPlayerMoving && !FFXIVClientStructs.FFXIV.Client.Game.Control.Control.Instance()->IsWalking;
             }
         }, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Funny Conditions Met");
 
