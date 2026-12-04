@@ -48,46 +48,18 @@ public static class Content
 
     public enum GateType : byte
     {
-        CliffHanger = 1, // the one that spawns bombs fucking everywhere and knocks you off the tower
+        CliffHanger = 1,        // the one that spawns bombs fucking everywhere and knocks you off the tower
         AnyWayTheWindBlows = 5, // Fungai event with the giant wind mob that blows you off the platform.
-        LeapOfFaith = 6, // That boring one that spawns all the time compared to everything else
-        AirForceOne = 7, // The one where you go nyoom in a airplane around the saucer and stuff.
+        LeapOfFaith = 6,        // That boring one that spawns all the time compared to everything else
+        AirForceOne = 7,        // The one where you go nyoom in a airplane around the saucer and stuff.
     }
 
-    public static unsafe GateType GetActiveGate()
-    {
-        var type = GetFateDirector()->GateType;
-        return (GateType)type;
-    }
-
-    public static unsafe GFateDirectorFlag GetGateFlags() => GetFateDirector()->Flags;
-
-    private static bool HasJoinedGate(GFateDirectorFlag currentFlags) => (currentFlags & GFateDirectorFlag.IsJoined) != 0;
-    private static bool HasFinishedGate(GFateDirectorFlag currentFlags) => (currentFlags & GFateDirectorFlag.IsFinished) != 0;
-
+    /// <summary> If the client has joined an unfinished GATE that can knock them back. </summary>
     public static unsafe bool IsInGateWithKnockback()
     {
         var director = GetFateDirector();
-        if (director == null) return false;
-
-        // check if the gate type is one with KB
-        var gate = director->GateType;
-        // ensure we are in the right gate
-        if ((GateType)gate is GateType.CliffHanger || (GateType)gate is GateType.AnyWayTheWindBlows)
-        {
-            Svc.Logger.Verbose("In a gate with knockback");
-
-            // ensure we have joined, but not yet completed.
-            if (HasJoinedGate(director->Flags))
-            {
-                Svc.Logger.Verbose("Has joined the gate");
-                if (!HasFinishedGate(director->Flags))
-                {
-                    Svc.Logger.Verbose("Has not finished the gate");
-                    return true;
-                }
-            }
-        }
-        return false;
+        return director is not null
+            && (GateType)director->GateType is GateType.CliffHanger or GateType.AnyWayTheWindBlows
+            && (director->Flags & (GFateDirectorFlag.IsJoined | GFateDirectorFlag.IsFinished)) == GFateDirectorFlag.IsJoined;
     }
 }
