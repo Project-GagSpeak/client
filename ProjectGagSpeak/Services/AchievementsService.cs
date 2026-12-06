@@ -247,22 +247,8 @@ public class AchievementsService : DisposableMediatorSubscriberBase, IHostedServ
 
         _saveData.AddProgress(AchievementModuleKind.Gags, Achievements.GagReflex, 1, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Gag Reflexes Experienced");
 
-        _saveData.AddConditional(AchievementModuleKind.Gags, Achievements.QuietNowDear, () =>
-        {
-            var targetIsGagged = false;
-            // We can get this in a way easier way now, but fix later.
-            //if (_pairs.GetV().Any(x => x.GameObjectId == Svc.Targets.Target?.GameObjectId))
-            //{
-            //    Logger.LogTrace("Target is visible in the pair manager, checking if they are gagged.", LogFilter.Achievements);
-            //    var targetPair = _pairs.DirectPairs.FirstOrDefault(x => x.VisiblePairGameObject?.GameObjectId == Svc.Targets.Target?.GameObjectId);
-            //    if (targetPair is not null)
-            //    {
-            //        Logger.LogTrace("Target is in the direct pairs, checking if they are gagged.", LogFilter.Achievements);
-            //        targetIsGagged = targetPair.ActiveGags.GagSlots.Any(x => x.GagItem is not GagType.None);
-            //    }
-            //}
-            return targetIsGagged;
-        }, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Kinkster Hushed");
+        _saveData.AddConditional(AchievementModuleKind.Gags, Achievements.QuietNowDear,
+            () => _pairs.DirectPairs.Any(k => k.PlayerObjectId == Svc.Targets.Target?.GameObjectId && k.ActiveGags.IsGagged()), (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Kinkster Hushed");
 
         _saveData.AddConditional(AchievementModuleKind.Gags, Achievements.SilenceOfShame, () => _gags.ServerGagData?.IsGagged() ?? false, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Kinksters", "Hushed by");
 

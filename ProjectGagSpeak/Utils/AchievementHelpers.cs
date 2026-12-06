@@ -52,6 +52,7 @@ public static class Content
         AnyWayTheWindBlows = 5, // Fungai event with the giant wind mob that blows you off the platform.
         LeapOfFaith = 6,        // That boring one that spawns all the time compared to everything else
         AirForceOne = 7,        // The one where you go nyoom in a airplane around the saucer and stuff.
+        SliceIsRight = 8,       // Yojimbo slices the floor and knocks you off the platform.
     }
 
     /// <summary> If the client has joined an unfinished GATE that can knock them back. </summary>
@@ -59,7 +60,7 @@ public static class Content
     {
         var director = GetFateDirector();
         return director is not null
-            && (GateType)director->GateType is GateType.CliffHanger or GateType.AnyWayTheWindBlows
+            && (GateType)director->GateType is GateType.CliffHanger or GateType.AnyWayTheWindBlows or GateType.SliceIsRight
             && (director->Flags & (GFateDirectorFlag.IsJoined | GFateDirectorFlag.IsFinished)) == GFateDirectorFlag.IsJoined;
     }
 }
