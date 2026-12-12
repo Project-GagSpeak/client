@@ -15,6 +15,9 @@ public record GameChatMessage(InputChannel Channel, string SenderNameWorld, SeSt
 // For all things emote. Run on SameThreadMessage to ensure pointer validity.
 public record EmoteDetected(ushort ID, nint CallerAddr, nint TargetAddr) : SameThreadMessage;
 
+// The client was knocked back by an action.
+public record ClientKnockedBack : SameThreadMessage;
+
 /// Health Percent Triggers. Run on SameThreadMessage for pointer validity.
 public record HpMonitorTriggered(nint PlayerAddr, HealthPercentTrigger HpTrigger) : SameThreadMessage;
 

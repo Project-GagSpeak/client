@@ -354,6 +354,9 @@ public class ChatService : DisposableMediatorSubscriberBase
             finalMessage = messageDto;
         }
 
+        if (string.IsNullOrWhiteSpace(finalMessage.Message))
+            return;
+
         var result = await _hub.UserSendChat(finalMessage).ConfigureAwait(false);
         if (result.ErrorCode is not GagSpeakApiEc.Success)
             Logger.LogError($"Failed to send message to [{id.Kind}]({id.ChatId}) through the hub! Error code: {result.ErrorCode}");

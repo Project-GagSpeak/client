@@ -134,6 +134,9 @@ public class AchievementsService : DisposableMediatorSubscriberBase, IHostedServ
         _updateLoopTask = RunPeriodicUpdate(_updateLoopCTS!.Token);
     }
 
+    private static bool KinksterHasTrait(Kinkster k, Traits trait)
+        => (k.LightCache.Restraints.GetValueOrDefault(k.ActiveRestraint.Identifier)?.BaseTraits.HasAny(trait) ?? false)
+        || k.ActiveRestrictions.Restrictions.Any(r => k.LightCache.Restrictions.GetValueOrDefault(r.Identifier)?.Traits.HasAny(trait) ?? false);
 
     private Task OnCompletion(int id, string title)
     {
@@ -244,22 +247,8 @@ public class AchievementsService : DisposableMediatorSubscriberBase, IHostedServ
 
         _saveData.AddProgress(AchievementModuleKind.Gags, Achievements.GagReflex, 1, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Gag Reflexes Experienced");
 
-        _saveData.AddConditional(AchievementModuleKind.Gags, Achievements.QuietNowDear, () =>
-        {
-            var targetIsGagged = false;
-            // We can get this in a way easier way now, but fix later.
-            //if (_pairs.GetV().Any(x => x.GameObjectId == Svc.Targets.Target?.GameObjectId))
-            //{
-            //    Logger.LogTrace("Target is visible in the pair manager, checking if they are gagged.", LogFilter.Achievements);
-            //    var targetPair = _pairs.DirectPairs.FirstOrDefault(x => x.VisiblePairGameObject?.GameObjectId == Svc.Targets.Target?.GameObjectId);
-            //    if (targetPair is not null)
-            //    {
-            //        Logger.LogTrace("Target is in the direct pairs, checking if they are gagged.", LogFilter.Achievements);
-            //        targetIsGagged = targetPair.ActiveGags.GagSlots.Any(x => x.GagItem is not GagType.None);
-            //    }
-            //}
-            return targetIsGagged;
-        }, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Kinkster Hushed");
+        _saveData.AddConditional(AchievementModuleKind.Gags, Achievements.QuietNowDear,
+            () => _pairs.DirectPairs.Any(k => k.PlayerObjectId == Svc.Targets.Target?.GameObjectId && k.ActiveGags.IsGagged()), (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Kinkster Hushed");
 
         _saveData.AddConditional(AchievementModuleKind.Gags, Achievements.SilenceOfShame, () => _gags.ServerGagData?.IsGagged() ?? false, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Kinksters", "Hushed by");
 
@@ -349,17 +338,13 @@ public class AchievementsService : DisposableMediatorSubscriberBase, IHostedServ
             return _restraints.AppliedRestraint is not null && _traits.FinalTraits.HasAny(Traits.Blindfolded);
         }, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Hardcore Trials Cleared");
 
-        // While actively moving, incorrectly guess a restraint lock while gagged (Secret)
+        // While running and unrestrained, incorrectly guess a gag's lock password.
         _saveData.AddConditional(AchievementModuleKind.Wardrobe, Achievements.RunningGag, () =>
         {
             unsafe
             {
-                var gameControl = FFXIVClientStructs.FFXIV.Client.Game.Control.Control.Instance();
-                var movementByte = gameControl->IsWalking; // Marshal.ReadByte((nint)gameControl, 30243); If using this, its walking when 1?
-                var movementDetection = AgentMap.Instance();
-                var result = movementDetection->IsPlayerMoving;
-                Svc.Logger.Information("IsPlayerMoving Result: " + result + " || IsWalking Byte: " + movementByte);
-                return (_gags.ServerGagData?.IsGagged() ?? false) && _restraints.AppliedRestraint is not null && result && movementByte;
+                return (_gags.ServerGagData?.IsGagged() ?? false) && _restraints.AppliedRestraint is null
+                    && AgentMap.Instance()->IsPlayerMoving && !FFXIVClientStructs.FFXIV.Client.Game.Control.Control.Instance()->IsWalking;
             }
         }, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Funny Conditions Met");
 
@@ -490,16 +475,8 @@ public class AchievementsService : DisposableMediatorSubscriberBase, IHostedServ
         }, DurationTimeUnit.Minutes, (id, name) => OnCompletion(id, name).ConfigureAwait(false), prefix: "Walked for", suffix: "In a Major City");
 
         _saveData.AddConditional(AchievementModuleKind.Hardcore, Achievements.BlindLeadingTheBlind,
-            () =>
-            {
-                // I still dont know how to fetch kinkster info reliably yet.
-
-                // This is temporarily impossible until i can make fetching active traits from pairs less cancer to handle.
-                /*                if ((_traits.FinalTraits & Traits.Blindfolded) != 0)
-                                    if (_pairs.DirectPairs.Any(x => x.PairGlobals.IsFollowing() && x.LastLightStorage.IsBlindfolded()))
-                                        return true;*/
-                return false;
-            }, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Blind Pairs Led");
+            () => _traits.FinalTraits.HasAny(Traits.Blindfolded) && _pairs.DirectPairs.Any(k => k.PairHardcore.IsEnabled(HcAttribute.Follow)
+                && k.PairHardcore.Enactor(HcAttribute.Follow) == MainHub.UID && KinksterHasTrait(k, Traits.Blindfolded)), (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Blind Pairs Led");
 
         _saveData.AddConditional(AchievementModuleKind.Hardcore, Achievements.WhatAView, () => _traits.FinalTraits.HasAny(Traits.Blindfolded), (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Blind Lookouts Performed");
 
@@ -560,43 +537,13 @@ public class AchievementsService : DisposableMediatorSubscriberBase, IHostedServ
         _saveData.AddConditional(AchievementModuleKind.Generic, Achievements.ICantBelieveYouveDoneThis,
             () => _restraints.AppliedRestraint is not null, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Slaps Received");
 
-        _saveData.AddConditional(AchievementModuleKind.Generic, Achievements.WithAKissGoodbye, () =>
-        {
-            var targetIsImmobile = false;
-            // We can get this in a way easier way now, but fix later.
-            //if (_pairs.GetVisiblePairGameObjects().Any(x => x.GameObjectId == Svc.Targets.Target?.GameObjectId))
-            //{
-            //    Logger.LogTrace("Target is visible in the pair manager, checking if they are gagged.", LogFilter.Achievements);
-            //    var targetPair = _pairs.DirectPairs.FirstOrDefault(x => x.VisiblePairGameObject?.GameObjectId == Svc.Targets.Target?.GameObjectId);
-            //    if (targetPair is not null)
-            //    {
-            //        Logger.LogTrace("Target is in the direct pairs, checking if they are gagged.", LogFilter.Achievements);
-            //        // store if they are stuck emoting.
-            //        targetIsImmobile = targetPair.PairHardcore.IsEnabled(HcAttribute.EmoteState);
-            //        // TODO:
-            //        // we can add restraint trait alternatives later, but wait until later when we restructure how we manage pair information.
-            //    }
-            //}
-            return targetIsImmobile;
-        }, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Dotes to Helpless Kinksters", "Gave");
+        bool TargetIsImmobile() => _pairs.DirectPairs.Any(k => k.PlayerObjectId == Svc.Targets.Target?.GameObjectId
+            && (k.PairHardcore.IsEnabled(HcAttribute.EmoteState) || KinksterHasTrait(k, Traits.Immobile)));
+        _saveData.AddConditional(AchievementModuleKind.Generic, Achievements.WithAKissGoodbye,
+            TargetIsImmobile, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Dotes to Helpless Kinksters", "Gave");
 
-        _saveData.AddConditionalProgress(AchievementModuleKind.Generic, Achievements.ProlificPetter, 10, () =>
-        {
-            var targetIsImmobile = false;
-            // We can get this in a way easier way now, but fix later.
-            //if (_pairs.GetVisiblePairGameObjects().Any(x => x.GameObjectId == Svc.Targets.Target?.GameObjectId))
-            //{
-            //    var targetPair = _pairs.DirectPairs.FirstOrDefault(x => x.VisiblePairGameObject?.GameObjectId == Svc.Targets.Target?.GameObjectId);
-            //    if (targetPair is not null)
-            //    {
-            //        // store if they are stuck emoting.
-            //        targetIsImmobile = targetPair.PairHardcore.IsEnabled(HcAttribute.EmoteState);
-            //        // TODO:
-            //        // we can add restraint trait alternatives later, but wait until later when we restructure how we manage pair information.
-            //    }
-            //}
-            return targetIsImmobile;
-        }, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Helpless Kinksters", "Pet", false);
+        _saveData.AddConditionalProgress(AchievementModuleKind.Generic, Achievements.ProlificPetter, 10,
+            TargetIsImmobile, (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Helpless Kinksters", "Pet", false);
 
         _saveData.AddConditionalProgress(AchievementModuleKind.Generic, Achievements.EscapedPatient, 10, () => PlayerData.InPvP && (_restraints.AppliedRestraint is not null || _remoteService.IsClientBeingBuzzed),
             (id, name) => OnCompletion(id, name).ConfigureAwait(false), "Frontline Players Slain", "", false);
