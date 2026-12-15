@@ -108,7 +108,12 @@ public class PlayerCtrlHandler
 
         // Reset movement mode and timeout trackers, and update the cache.
         _hcTasks.RemoveIfPresent("Locked Follow Startup");
+        _hcTasks.RemoveIfPresent("Locked Follow Early End");
         _movement.ResetTimeoutTracker();
+        _hcTasks.CreateCollection("Locked Follow Early End", new())
+                .Add(new HardcoreTask(HcTaskUtils.UnfollowTarget))
+                .Add(new HardcoreTask(() => _mediator.Publish(new HcStateCacheChanged())))
+                .Enqueue();
         if (_cachedPlayerMoveMode != MovementMode.NotSet)
         {
             GameConfig.UiControl.Set("MoveMode", (uint)_cachedPlayerMoveMode); //This will revert control mode to standard if it ever gets MovementMode.NotSet.
