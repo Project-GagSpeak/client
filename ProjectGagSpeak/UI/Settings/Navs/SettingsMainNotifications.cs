@@ -122,6 +122,13 @@ public class SettingsMainNotifications
         }
         CkGui.HelpTextFramed("Where notifications for these online users display.", true);
 
+        if (AlertLocationCombo("Action Notifier##notifAction", _config.Data.ActionNotifierLocation, out var newAction))
+        {
+            _config.Data.ActionNotifierLocation = newAction;
+            _config.Save();
+        }
+        CkGui.HelpTextFramed("Where notifications for actions performed on you appear.", true);
+
         if (AlertLocationCombo("Info Messages##notifInfo", _config.Data.InfoNotification, out var newInfo))
         {
             _config.Data.InfoNotification = newInfo;
