@@ -360,6 +360,11 @@ public partial class SidePanelPair
         //     ImGui.Separator();
         // }
 
+        DrawIndividualPairFunctions(kinkster, dispName, width);
+    }
+
+    public void DrawIndividualPairFunctions(Kinkster kinkster, string dispName, float width)
+    {
         ImGui.TextUnformatted("Individual Pair Functions");
         if (CkGui.IconTextButton(FAI.User, "Open Profile", width, true))
             _mediator.Publish(new OpenUserLightProfileMessage(kinkster.User));
@@ -378,8 +383,9 @@ public partial class SidePanelPair
                 else
                 {
                     _logger.LogInformation($"Successfully removed pair {dispName}.");
+                    if (_service.DisplayCache is KinksterInfoCache kic && kic.Kinkster == kinkster)
+                        _service.ClearDisplay();
                     _kinksters.RemoveKinkster(new(kinkster.User));
-                    _service.ClearDisplay();
                 }
             });
         CkGui.AttachTooltip($"--COL--CTRL + SHIFT + L-Click--COL-- to remove {dispName}", color: ImGuiColors.DalamudRed);

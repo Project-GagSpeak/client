@@ -146,7 +146,10 @@ public class KinksterRestraint
         foreach (var layer in apiItem.RestrictionLayers)
         {
             var customDyes = new StainIds(layer.Dye1, layer.Dye2);
-            var restrictionLayer = new KinksterLayerRestriction(layer.Id, layer.Label, layer.Arousal, new(layer.Dye1, layer.Dye2), layer.Flags);
+            var restrictionLayer = new KinksterLayerRestriction(layer.Id, layer.Label, layer.Arousal, customDyes, layer.Flags)
+            {
+                ItemRef = refItems.GetValueOrDefault(layer.ItemRef)
+            };
             orderedLayers.Add((layer.LayerIdx, restrictionLayer));
         }
 
