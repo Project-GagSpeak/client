@@ -394,7 +394,7 @@ public partial class SidePanelPair
     #endregion Restraints
 
     #region Loci
-    private void DrawLociActions(KinksterInfoCache cache, Kinkster k, float width, string dispName)
+    public void DrawLociActions(KinksterInfoCache cache, Kinkster k, float width, string dispName)
     {
         ImGui.Text("Loci Actions");
         if (!IpcCallerLoci.APIAvailable)
@@ -501,7 +501,7 @@ public partial class SidePanelPair
     #endregion Loci
 
     #region Toybox
-    private void DrawToyboxActions(KinksterInfoCache cache, Kinkster k, float width, string dispName)
+    public void DrawToyboxActions(KinksterInfoCache cache, Kinkster k, float width, string dispName)
     {
         ImGui.TextUnformatted("Toybox Actions");
 
@@ -581,10 +581,7 @@ public partial class SidePanelPair
     #endregion Toybox
 
     #region Shocks
-    private float shockerDuration = 0.1f;
-    private int shockerIntensity = 10;
-
-    private void DrawShockActions(KinksterInfoCache cache, Kinkster k, float width, string dispName)
+    public void DrawShockActions(KinksterInfoCache cache, Kinkster k, float width, string dispName)
     {
         ImGui.TextUnformatted("Shock Actions");
 
@@ -612,25 +609,26 @@ public partial class SidePanelPair
         var beepTxt = canBeep ? $"Beep {dispName}" : $"Cannot beep {dispName}";
 
         // Verify duration and intensity within bounds
-        if (shockerDuration < 0.1f) shockerDuration = 0.1f;
-        else if (shockerDuration > maxDuration) shockerDuration = maxDuration;
-        if (shockerIntensity < 1) shockerIntensity = 1;
-        else if (shockerIntensity > maxIntensity) shockerIntensity = maxIntensity;
+        if (cache.ShockerDuration < 0.1f) cache.ShockerDuration = 0.1f;
+        else if (cache.ShockerDuration > maxDuration) cache.ShockerDuration = maxDuration;
+        if (cache.ShockerIntensity < 1) cache.ShockerIntensity = 1;
+        else if (cache.ShockerIntensity > maxIntensity) cache.ShockerIntensity = maxIntensity;
 
-        var durationMs = (int)(shockerDuration * 1000f);
+        var durationMs = (int)(cache.ShockerDuration * 1000f);
+        var intensity = cache.ShockerIntensity;
 
         ImGui.SetNextItemWidth(120 * ImGuiHelpers.GlobalScale);
-        ImGui.SliderInt("Intensity", ref shockerIntensity, 1, maxIntensity, "%d%%");
+        ImGui.SliderInt("Intensity", ref cache.ShockerIntensity, 1, maxIntensity, "%d%%");
         CkGui.AttachTooltip($"Sets the intensity for shocks, vibrations, and beeps. Intensity is a percentage of the maximum effect delivered to {dispName}.");
         ImGui.SetNextItemWidth(120 * ImGuiHelpers.GlobalScale);
-        ImGui.SliderFloat("Shock Duration", ref shockerDuration, 0.1f, maxDuration, "%.1fs");
+        ImGui.SliderFloat("Shock Duration", ref cache.ShockerDuration, 0.1f, maxDuration, "%.1fs");
         CkGui.AttachTooltip($"Sets the duration for shocks and beeps. Duration is the length of time the effect is delivered to {dispName}.");
 
         if (CkGui.IconTextButton(FAI.Bolt, shockTxt, width, true, !canShock))
         {
             UiService.SetUITask(async () =>
             {
-                var res = await _hub.UserShockKinkster(new(k.User, 0 /* shock */, shockerIntensity, durationMs));
+                var res = await _hub.UserShockKinkster(new(k.User, 0 /* shock */, intensity, durationMs));
                 if (res.ErrorCode is not GagSpeakApiEc.Success)
                     _logger.LogError($"Failed to shock {dispName}. ({res.ErrorCode})", LogFilter.StickyUI);
             });
@@ -641,7 +639,7 @@ public partial class SidePanelPair
         {
             UiService.SetUITask(async () =>
             {
-                var res = await _hub.UserShockKinkster(new(k.User, 2 /* beep */, shockerIntensity, durationMs));
+                var res = await _hub.UserShockKinkster(new(k.User, 2 /* beep */, intensity, durationMs));
                 if (res.ErrorCode is not GagSpeakApiEc.Success)
                     _logger.LogError($"Failed to beep {dispName}. ({res.ErrorCode})", LogFilter.StickyUI);
             });
@@ -652,7 +650,7 @@ public partial class SidePanelPair
         {
             UiService.SetUITask(async () =>
             {
-                var res = await _hub.UserShockKinkster(new(k.User, 1 /* vibrate */, shockerIntensity, durationMs));
+                var res = await _hub.UserShockKinkster(new(k.User, 1 /* vibrate */, intensity, durationMs));
                 if (res.ErrorCode is not GagSpeakApiEc.Success)
                     _logger.LogError($"Failed to vibrate {dispName}. ({res.ErrorCode})", LogFilter.StickyUI);
             });
@@ -662,7 +660,7 @@ public partial class SidePanelPair
     #endregion Shocks
 
     #region Misc
-    private void DrawMiscActions(KinksterInfoCache cache, Kinkster k, float width, string dispName)
+    public void DrawMiscActions(KinksterInfoCache cache, Kinkster k, float width, string dispName)
     {
         ImGui.TextUnformatted("Misc Actions");
 
