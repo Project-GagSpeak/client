@@ -947,7 +947,7 @@ public sealed class KinksterInteractionsUI : WindowMediatorSubscriberBase
             : "Empty";
         var targetSlotName = hasCache && resInfo is not null && resInfo.IsEnabled && EquipSlotExtensions.EqdpSlots.Contains(resInfo.Slot)
             ? FriendlySlotName(resInfo.Slot)
-            : hasItem ? "No Slot" : "—";
+            : "No Slot";
 
         var stateIcon = !hasItem ? FAI.Expand : !hasPadlock ? FAI.Tshirt : FAI.Lock;
         var openAct = _restrictionOpenActions[layerIdx];
