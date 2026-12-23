@@ -3,6 +3,62 @@ tagline: "GagSpeak 2.2 - The Chat Update"
 subline: "150+ new emotes, GIF Support, stickers, vanity names, name colors, and more."
 changelog:
 
+  - version: v2.2.6.0
+    date: "December 22nd, 2026"
+    title: "Arousal, Achievement & Account Fixes"
+    headerMessage: ""
+    segments:
+      - icon: "Heart"
+        title: "Arousal - Integration by AzureRavie"
+        accent: "Pink"
+        bullets:
+          - text: "Added a dedicated Arousal settings tab with a global toggle, build-up/decay timing sliders, and per-effect toggles. Active effects and timing settings lock while arousal is active."
+            isImportant: true
+          - text: "Added blush and pulse screen overlay effects."
+            isImportant: true
+          - text: "Added natural stuttering and word-limit effects to in-game and global chat (follows gag garble channels while keeping RP actions safe)."
+            isImportant: true
+          - text: "Added Arousal Level trigger and Arousal reaction types to support new triggers and actions."
+          - text: "Added a DTR bar entry displaying your current arousal stage."
+          - text: "Added arousal stage change notifications, configurable to display in chat, toast notifications, both, or disabled."
+          - text: "Arousal levels now persist across reloads."
+
+      - icon: "Wrench"
+        title: "Adjustments"
+        accent: "Teal"
+        bullets:
+          - text: "Add a case-insensitive set of text emoticons (for example :D, XP, o_o) that are never garbled. Trailing !, ?, ., , and ~ are ignored when matching."
+            contributor: "AzureRavie"
+          - text: "Add an IsEmote helper that accepts both :name: and :s~name: (sticker) tokens and checks the emote loader. Use it in place of the inline lookup."
+            contributor: "AzureRavie"
+          - text: "When ForceFollow ends, /facetarget is executed to avoid following indefinitely."
+            contributor: "Yfthbr"
+          - text: "ActionsNotifier can now also alert you in toasts and chat, in addition to the DTR."
+            contributor: "Yfthbr"
+          - text: "You can now open dedicated interaction windows for kinksters. Can be opened for multiple at a time."
+            contributor: "Yfthbr"
+
+      - icon: "Bug"
+        title: "Bug Fixes"
+        accent: "Red"
+        bullets:
+          - text: "Update the publish pattern selection when the pattern combo changes. This allows pattern uploads again.."
+            contributor: "AzureRavie"
+          - text: "Fixed Achievements - 'Kinky Beginnings', 'Running Gag', 'With A Kiss Goodbye', 'Prolific Petter', 'Quiet Now, Dear'"
+            contributor: "AzureRavie"
+          - text: "Attempted to fix: 'When blind lead the blind', 'Gag Reflex'"
+            contributor: "AzureRavie" 
+          - text: "Added a toggle for death roll chat notifications."
+            contributor: "AndrielChaoti"
+          - text: "Fixed arousal GCD delay to apply to the actual GCD recast group."
+            contributor: "AzureRavie"
+          - text: "Fixed arousal decay not working when no arousal items are worn, and ensured None-strength items are ignored during build-up and decay."
+            contributor: "AzureRavie"
+          - text: "Fixed restraint sets to use each restraint layer's own arousal strength."
+            contributor: "AzureRavie"
+          - text: "Fixed 'Trial of Focus' achievement to properly require arousal effects."
+            contributor: "AzureRavie"
+
   - version: v2.2.5.0
     date: "November 7th, 2026"
     title: "Achievement & Account Fixes"
