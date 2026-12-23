@@ -808,10 +808,9 @@ public sealed class KinksterInteractionsUI : WindowMediatorSubscriberBase
 
             if (hasPadlock)
             {
-                var lockLine = slot.Padlock.IsTimerLock()
-                    ? $"{slot.Padlock.ToName()} ({slot.Timer.ToGsRemainingTimeFancy()})"
-                    : slot.Padlock.ToName();
-                DrawClippedText(lockLine, textAvailW, ImGuiColors.DalamudYellow);
+                DrawClippedText(slot.Padlock.ToName(), textAvailW, ImGuiColors.DalamudYellow);
+                CkGui.AttachTooltip($"Locked with {slot.Padlock.ToName()}" +
+                    (slot.Padlock.IsTimerLock() ? $"--SEP----COL--{slot.Timer.ToGsRemainingTimeFancy()}" : string.Empty), color: ImGuiColors.ParsedPink);
             }
             else if (hasGag && k.LightCache.Gags.TryGetValue(slot.GagItem, out var gagCache) && gagCache.IsEnabled && EquipSlotExtensions.EqdpSlots.Contains(gagCache.Slot))
             {
@@ -970,16 +969,17 @@ public sealed class KinksterInteractionsUI : WindowMediatorSubscriberBase
         // Slot / Lock line
         if (hasPadlock)
         {
-            var lockStr = slot.Padlock.IsTimerLock()
-                ? $"{slot.Padlock.ToName()} ({slot.Timer.ToGsRemainingTimeFancy()})"
-                : slot.Padlock.ToName();
-            DrawClippedText(lockStr, width, ImGuiColors.DalamudYellow);
+            DrawClippedText(slot.Padlock.ToName(), width, ImGuiColors.DalamudYellow);
             CkGui.AttachTooltip($"Locked with {slot.Padlock.ToName()}" +
                 (slot.Padlock.IsTimerLock() ? $"--SEP----COL--{slot.Timer.ToGsRemainingTimeFancy()}" : string.Empty), color: ImGuiColors.ParsedPink);
         }
-        else
+        else if (hasItem)
         {
             DrawClippedText($"Occupies: {targetSlotName}", width, new Vector4(0.72f, 0.72f, 0.76f, 1f));
+        }
+        else
+        {
+            ImGui.NewLine();
         }
 
         // Action bar adapts between icon+text and icon-only uniformly across all 4 buttons
