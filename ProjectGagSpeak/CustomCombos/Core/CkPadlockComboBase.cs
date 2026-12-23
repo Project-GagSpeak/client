@@ -16,7 +16,7 @@ namespace GagSpeak.CustomCombos;
 // - The layer is used so that when Lock() and Unlock() operations are used, their respective parent object knows what layer called it.
 // This prevents us from needing to store multiple caches of the same padlock, and redundant code blocks.
 // - (?) It is the parent classes responsibility to ensure whenever padlock combo changes layers, its selections are reset and cleared.
-public abstract class CkPadlockComboBase<T> where T : IPadlockableRestriction
+public abstract class CkPadlockComboBase<T> where T : IPadlockable
 {
     protected readonly ILogger Log;
 

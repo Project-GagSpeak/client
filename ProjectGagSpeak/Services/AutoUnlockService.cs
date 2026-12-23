@@ -206,7 +206,7 @@ public sealed class AutoUnlockService : BackgroundService
             // Mimic padlocks belong to cursed loot gags, whose lifecycle is handled by CheckCursedLoot.
             if (gag.Padlock is Padlocks.Mimic) continue;
             if (!gag.Padlock.IsTimerLock()) continue;
-            if (!gag.HasTimerExpired()) continue;
+            if (!gag.TimerExpired()) continue;
 
             _logger.LogInformation($"{gag.GagItem.GagName()}'s [{gag.Padlock}] Timer Expired!", LogFilter.AutoUnlocks);
             // store backup state.
@@ -254,7 +254,7 @@ public sealed class AutoUnlockService : BackgroundService
         foreach (var (item, index) in data.Restrictions.Select((slot, index) => (slot, index)))
         {
             if (!item.Padlock.IsTimerLock()) continue;
-            if (!item.HasTimerExpired()) continue;
+            if (!item.TimerExpired()) continue;
 
             _logger.LogInformation($"Restriction Layer {index + 1}'s [{item.Padlock}] Timer Expired!", LogFilter.Restrictions);
             // store backup state.
@@ -301,7 +301,7 @@ public sealed class AutoUnlockService : BackgroundService
         if (!data.Padlock.IsTimerLock())
             return;
 
-        if (!data.HasTimerExpired())
+        if (!data.TimerExpired())
             return;
 
         _logger.LogInformation($"RestraintSet's [{data.Padlock.ToName()}] Timer Expired!", LogFilter.AutoUnlocks);
@@ -392,7 +392,7 @@ public sealed class AutoUnlockService : BackgroundService
         for (var layer = 0; layer < data.GagSlots.Length; layer++)
         {
             var slot = data.GagSlots[layer];
-            if (slot.Padlock is not Padlocks.Mimic || !slot.HasTimerExpired())
+            if (slot.Padlock is not Padlocks.Mimic || !slot.TimerExpired())
                 continue;
 
             // leave the slot alone while its cursed loot item is still applied; the loot expiry pass handles that first.

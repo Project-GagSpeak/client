@@ -128,10 +128,6 @@ public sealed class GagRestrictionManager : IHybridSavable
     #region Validators
     public bool CanApply(int layer)
         => ServerGagData is { } data && data.GagSlots[layer].CanApply();
-    public bool CanLock(int layer)
-        => ServerGagData is { } data && data.GagSlots[layer].CanLock();
-    public bool CanUnlock(int layer)
-        => ServerGagData is { } data && data.GagSlots[layer].CanUnlock();
     public bool CanRemove(int layer)
         => ServerGagData is { } data && data.GagSlots[layer].CanRemove();
 

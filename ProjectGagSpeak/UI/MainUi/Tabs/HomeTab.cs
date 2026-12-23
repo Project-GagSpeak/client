@@ -447,6 +447,10 @@ public class HomeTab
             _mediator.Publish(new UiToggleMessage(typeof(NewSettingsUI)));
         CkGui.AttachTooltip("Opens the Settings UI.");
 
+        if (DrawMenuButton(winPtr, style, FAI.FlaskVial, "Simulations", width, false))
+            _mediator.Publish(new UiToggleMessage(typeof(SimulationsUI)));
+        CkGui.AttachTooltip("Simulate underlying logic systems in Project GagSpeak.");
+
         if (DrawMenuButton(winPtr, style, FAI.Book, "View Changelog", width, false))
             _mediator.Publish(new UiToggleMessage(typeof(ChangelogUI)));
         CkGui.AttachTooltip("See the latest patch notes for GagSpeak.");
@@ -487,6 +491,10 @@ public class HomeTab
                 _mediator.Publish(new UiToggleMessage(typeof(ModPresetsUI)));
             CkGui.AttachTooltip("Configure presets for your Penumbra mod settings!" +
                 "--NL----COL--NOTICE: Will migrate to Penumbra's ModPresets soon.--COL--", ImGuiColors.DalamudYellow);
+
+            if (DrawMenuButton(winPtr, style, FAI.FlaskVial, "Simulations", width, false))
+                _mediator.Publish(new UiToggleMessage(typeof(SimulationsUI)));
+            CkGui.AttachTooltip("Simulate underlying logic systems in Project GagSpeak.");
         }
 
         ImGui.SameLine();

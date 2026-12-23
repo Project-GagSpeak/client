@@ -449,6 +449,7 @@ public static class GagSpeakServiceExtensions
         .AddScoped<WindowMediatorSubscriberBase, AchievementsUI>()
         .AddScoped<AchievementTabs>()
         .AddScoped<WindowMediatorSubscriberBase, MigrationsUI>()
+        .AddScoped<WindowMediatorSubscriberBase, SimulationsUI>()
 
         // Scoped Profiles
         .AddScoped<WindowMediatorSubscriberBase, KinkPlatePreviewUI>()
