@@ -48,6 +48,20 @@ public static unsafe class HcTaskUtils
         return false;
     }
 
+    public static bool? UnfollowTarget()
+    {
+        if (!PlayerData.Available)
+            return false;
+        if (Svc.Targets.Target != null && NodeThrottler.Throttle("Unfollow", 200))
+        {
+            // There is no dedicated command to unfollow so instead of maintaining a hook, we use /facetarget as a proxy
+            ChatControlService.SendCommand("facetarget");
+            return true;
+        }
+
+        return false;
+    }
+
     public static bool? LockOnToTarget()
     {
         if (!PlayerData.Available)
