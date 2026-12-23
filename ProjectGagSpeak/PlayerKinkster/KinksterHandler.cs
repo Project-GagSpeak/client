@@ -130,7 +130,6 @@ public sealed class KinksterHandler : DisposableMediatorSubscriberBase
         if (!string.IsNullOrEmpty(NameString))
         {
             Logger.LogDebug($"Disposing {NameString}({Kinkster.GetNickAliasOrUid()}) @ [{Address:X}]", LogFilter.PairHandlers);
-            Mediator.Publish(new EventMessage(new(NameString, Kinkster.User.UID, InteractionType.VisibilityChange, "Disposed")));
         }
 
         // This can be called off the thread.

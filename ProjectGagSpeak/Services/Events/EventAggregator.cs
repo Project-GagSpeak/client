@@ -1,4 +1,6 @@
+using Dalamud.Interface.ImGuiNotification;
 using GagSpeak.Kinksters;
+using GagSpeak.PlayerClient;
 using GagSpeak.Services.Mediator;
 using Microsoft.Extensions.Hosting;
 using GagSpeak.Utils;
@@ -13,6 +15,7 @@ namespace GagSpeak.Services.Events;
 public class EventAggregator : MediatorSubscriberBase, IHostedService
 {
     private readonly ILogger<EventAggregator> _logger;
+    private readonly MainConfig _config;
     private readonly KinksterManager _pairs;
 
     private readonly RollingList<InteractionEvent> _events = new(500);
@@ -20,10 +23,11 @@ public class EventAggregator : MediatorSubscriberBase, IHostedService
     private string CurrentLogName => $"{DateTime.Now:yyyy-MM-dd}-events.log";
     private DateTime _currentTime;
 
-    public EventAggregator(ILogger<EventAggregator> logger, GagspeakMediator mediator, KinksterManager pairs) 
+    public EventAggregator(ILogger<EventAggregator> logger, GagspeakMediator mediator, MainConfig config, KinksterManager pairs) 
         : base(logger, mediator)
     {
         _logger = logger;
+        _config = config;
         _pairs = pairs;
         // Collect any events sent out.
         Mediator.Subscribe<EventMessage>(this, (msg) =>
@@ -45,6 +49,7 @@ public class EventAggregator : MediatorSubscriberBase, IHostedService
                 Logger.LogTrace("Received Event: "+msg.Event.ToString(), LogFilter.EventNotifier);
                 _events.Add(msg.Event);
                 WriteToFile(msg.Event);
+                NotifyAction(msg.Event);
                 UnreadInteractionsCount++;
             }
             finally
@@ -131,6 +136,18 @@ public class EventAggregator : MediatorSubscriberBase, IHostedService
         {
             _logger.LogWarning(ex, $"Could not write to event file {eventLogFile}");
         }
+    }
+
+    private void NotifyAction(InteractionEvent receivedEvent)
+    {
+        var location = _config.Data.ActionNotifierLocation;
+        if (location is AlertLocation.Nowhere)
+            return;
+
+        var title = receivedEvent.InteractionType.ToName();
+        var message = $"{receivedEvent.ApplierNickAliasOrUID} ({title}): {receivedEvent.InteractionContent}";
+        var notif = new NotificationMessage(title, message, NotificationType.Info);
+        Svc.Framework.RunOnFrameworkThread(() => AlertService.ShowNotificationLocationBased(notif, location));
     }
 
     public Task StartAsync(CancellationToken cancellationToken)

@@ -143,7 +143,7 @@ public class AlertService : DisposableMediatorSubscriberBase, IHostedService
         }
     }
 
-    private void ShowNotificationLocationBased(NotificationMessage msg, AlertLocation location)
+    public static void ShowNotificationLocationBased(NotificationMessage msg, AlertLocation location)
     {
         switch (location)
         {

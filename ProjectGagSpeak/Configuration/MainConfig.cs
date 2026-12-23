@@ -73,6 +73,7 @@ public class MainConfigData : IAudioConfigData
     public AlertLocation RequestAlertLocation { get; set; } = AlertLocation.Toast;
     public AlertLocation ConnectionAlertLocation { get; set; } = AlertLocation.Toast;
     public AlertLocation OnlineAlertLocation { get; set; } = AlertLocation.Toast;
+    public AlertLocation ActionNotifierLocation { get; set; } = AlertLocation.Nowhere;
     public AlertLocation InfoNotification { get; set; } = AlertLocation.Both;
     public AlertLocation WarningNotification { get; set; } = AlertLocation.Both;
     public AlertLocation ErrorNotification { get; set; } = AlertLocation.Both;
