@@ -4,14 +4,16 @@ subline: "150+ new emotes, GIF Support, stickers, vanity names, name colors, and
 changelog:
 
   - version: v2.2.6.0
-    date: "December 22nd, 2026"
-    title: "Arousal, Achievement & Account Fixes"
+    date: "December 28th, 2026"
+    title: "The Arousal System"
     headerMessage: ""
     segments:
       - icon: "Heart"
-        title: "Arousal - Integration by AzureRavie"
+        title: "Arousal (Framework by Cordelia, Functionality by AzureRavie)"
         accent: "Pink"
         bullets:
+          - text: "THIS IS INITIAL IMPLEMENTATION. Feedback is encouraged, and is subject to changes!"
+            isImportant: true
           - text: "Added a dedicated Arousal settings tab with a global toggle, build-up/decay timing sliders, and per-effect toggles. Active effects and timing settings lock while arousal is active."
             isImportant: true
           - text: "Added blush and pulse screen overlay effects."
@@ -27,6 +29,11 @@ changelog:
         title: "Adjustments"
         accent: "Teal"
         bullets:
+          - text: "The Penumbra hotkey for changed items now also works in the restriction editor."
+            isImportant: true
+          - text: "You can now open dedicated interaction windows for kinksters. Can be opened for multiple at a time."
+            contributor: "Yfthbr"
+            isImportant: true
           - text: "Add a case-insensitive set of text emoticons (for example :D, XP, o_o) that are never garbled. Trailing !, ?, ., , and ~ are ignored when matching."
             contributor: "AzureRavie"
           - text: "Add an IsEmote helper that accepts both :name: and :s~name: (sticker) tokens and checks the emote loader. Use it in place of the inline lookup."
@@ -34,8 +41,6 @@ changelog:
           - text: "When ForceFollow ends, /facetarget is executed to avoid following indefinitely."
             contributor: "Yfthbr"
           - text: "ActionsNotifier can now also alert you in toasts and chat, in addition to the DTR."
-            contributor: "Yfthbr"
-          - text: "You can now open dedicated interaction windows for kinksters. Can be opened for multiple at a time."
             contributor: "Yfthbr"
 
       - icon: "Bug"

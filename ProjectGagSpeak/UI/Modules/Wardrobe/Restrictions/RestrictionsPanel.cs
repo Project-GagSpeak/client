@@ -65,6 +65,16 @@ public partial class RestrictionsPanel : DisposableMediatorSubscriberBase
         _presetCombo = new LociPresetCombo(logger, 1.15f);
         _hypnoEditor = new HypnoEffectEditor("RestrictionEditor", effectPresets, guides);
 
+        Mediator.Subscribe<TooltipSetItemToEditorMessage>(this, (msg) =>
+        {
+            if (_manager.ItemInEditor is { } editorItem)
+            {
+                editorItem.Glamour.Slot = msg.Slot;
+                editorItem.Glamour.GameItem = msg.Item;
+                Logger.LogDebug($"Set [{msg.Slot}] to [{msg.Item.Name}] on edited item [{editorItem.Label}]", LogFilter.Restraints);
+            }
+        });
+
         Mediator.Subscribe<ThumbnailImageSelected>(this, (msg) =>
         {
             if (msg.Folder is ImageDataType.Restrictions)

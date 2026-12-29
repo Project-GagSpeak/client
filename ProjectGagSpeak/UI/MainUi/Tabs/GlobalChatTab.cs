@@ -50,10 +50,13 @@ public class GlobalChatTab
         CkGui.HoverIconText(FAI.Book, ImGuiColors.TankBlue.ToUint());
         CkGui.AttachTooltip("--COL--Global Chat Rules--COL--" +
             "--SEP----COL--1.--COL-- Have common sense please." +
-            "--NL----COL--2.--COL-- No discussion of NSFL (Gore/Vore/Scat/Ageplay)" +
-            "--NL----COL--2b.--COL-- The above is fine in Kinkplate™ descriptions." +
-            "--NL----COL--3.--COL-- Respect Cordys word as it is final." +
-            "--NL----COL--4.--COL-- Enjoy socializing with others ♥", ImGuiColors.ParsedGold);
+            "--NL----COL--2.--COL-- No deliberate fearmongering with malicious intent." +
+            "--NL----COL--3.--COL-- No discussion of NSFL (Gore/Vore/Scat/Ageplay)" +
+            "--NL----COL--3b.--COL-- The above is fine in Kinkplate™ descriptions." +
+            "--NL----COL--4.--COL-- Don't push grey areas on sensative topics until further clarification is addressed." +
+            "--NL----COL--5.--COL-- No complaining about strikes in Global Chat, DM an assistant instead." +
+            "--NL----COL--6.--COL-- Respect Cordys word as it is final." +
+            "--NL----COL--7.--COL-- Enjoy socializing with others ♥", ImGuiColors.ParsedGold);
 
         // Center Text
         var centerText = "GagSpeak Global Chat";
