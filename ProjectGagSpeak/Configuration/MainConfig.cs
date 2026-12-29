@@ -63,6 +63,7 @@ public class MainConfigData : IAudioConfigData
     public NativeUiColor DtrPrivacyColor { get; set; } = GsDefaults.DtrColorPairs;
     public bool DtrActionNotifs { get; set; } = true;
     public bool DtrVibeStatus { get; set; } = true;
+    public bool DtrArousal { get; set; } = true;
 
     // NATIVE UI -> CONTEXT MENUS //
     public bool ShowContextMenus { get; set; } = true;
@@ -72,9 +73,11 @@ public class MainConfigData : IAudioConfigData
     public AlertLocation RequestAlertLocation { get; set; } = AlertLocation.Toast;
     public AlertLocation ConnectionAlertLocation { get; set; } = AlertLocation.Toast;
     public AlertLocation OnlineAlertLocation { get; set; } = AlertLocation.Toast;
+    public AlertLocation ActionNotifierLocation { get; set; } = AlertLocation.Nowhere;
     public AlertLocation InfoNotification { get; set; } = AlertLocation.Both;
     public AlertLocation WarningNotification { get; set; } = AlertLocation.Both;
     public AlertLocation ErrorNotification { get; set; } = AlertLocation.Both;
+    public bool DeathRollNotification { get; set; } = true;
 
     public InptChannel PuppeteerChannelsBitfield { get; set; } = InptChannel.None;
 
@@ -112,6 +115,14 @@ public class MainConfigData : IAudioConfigData
     public bool HardcoreEscape { get; set; } = false; // Challenge removing or unlocking equipment, when bound
 
     public float OverlayMaxOpacity { get; set; } = 1.0f; // Blindfold Opacity
+    public float Arousal { get; set; } = 0f; // Last known arousal, restored on reload.
+    public int ArousalBuildMinutes { get; set; } = 120; // Minutes for a Strong gag + Strong restraint set to fill the meter.
+    public int ArousalDecayMinutes { get; set; } = 60; // Minutes for a full meter to drain with no arousal items worn.
+    public bool ArousalStutter { get; set; } = true;
+    public bool ArousalWordLimit { get; set; } = true;
+    public bool ArousalBlush { get; set; } = true;
+    public bool ArousalGcdDelay { get; set; } = true;
+    public AlertLocation ArousalStageAlerts { get; set; } = AlertLocation.Toast;
     public HypnoticEffect? HypnoEffectInfo { get; set; } = null;
     public string? Base64CustomImageData { get; set; } = null;
 
@@ -125,6 +136,7 @@ public class MainConfigData : IAudioConfigData
     // NOTIFICATIONS -> ONLINE USERS //
     public OnlineFilter OnlineNotifyFilter { get; set; } = OnlineFilter.Favorited;
     public FilterPolicy OnlineNotifyPolicy { get; set; } = FilterPolicy.MatchAny;
+    
 }
 
 public class MainConfig : IHybridSavable, IAudioConfig<MainConfigData>, IDisposable

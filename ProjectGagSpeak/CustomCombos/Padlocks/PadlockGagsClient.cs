@@ -147,12 +147,13 @@ public class PadlockGagsClient : CkPadlockComboBase<ActiveGagSlot>
             return _escape.AttemptSelfRemove(HardcoreEscapeService.Type.Gag, layerIdx);
 
         // If we don't, display the appropriate error and reset inputs.
-        switch (SelectedLock)
+        switch (ActiveItem.Padlock)
         {
             case Padlocks.Combination:
             case Padlocks.Password:
             case Padlocks.TimerPassword:
                 Svc.Toasts.ShowError("Password does not match!");
+                GagspeakEventManager.AchievementEvent(UnlocksEvent.GagUnlockGuessFailed);
                 break;
 
             case Padlocks.PredicamentTimer:

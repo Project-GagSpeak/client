@@ -122,6 +122,13 @@ public class SettingsMainNotifications
         }
         CkGui.HelpTextFramed("Where notifications for these online users display.", true);
 
+        if (AlertLocationCombo("Action Notifier##notifAction", _config.Data.ActionNotifierLocation, out var newAction))
+        {
+            _config.Data.ActionNotifierLocation = newAction;
+            _config.Save();
+        }
+        CkGui.HelpTextFramed("Where notifications for actions performed on you appear.", true);
+
         if (AlertLocationCombo("Info Messages##notifInfo", _config.Data.InfoNotification, out var newInfo))
         {
             _config.Data.InfoNotification = newInfo;
@@ -142,6 +149,14 @@ public class SettingsMainNotifications
             _config.Save();
         }
         CkGui.HelpTextFramed("Where Plugin \"Error\" notifications will display.", true);
+
+        var drNotif = _config.Data.DeathRollNotification;
+        if (ImGui.Checkbox("Deathroll Notifications##notifDeathroll", ref drNotif))
+        {
+            _config.Data.DeathRollNotification = drNotif;
+            _config.Save();
+        }
+        CkGui.HelpTextFramed("Show text notifications when a detected Death Roll was lost.", true);
     }
 
     private bool AlertLocationCombo(string label, AlertLocation cur, out AlertLocation newValue, float width = 150f)

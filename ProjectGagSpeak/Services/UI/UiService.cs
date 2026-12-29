@@ -100,6 +100,21 @@ public sealed class UiService : DisposableMediatorSubscriberBase
                 _windowSystem.AddWindow(window);
             }
         });
+
+        Mediator.Subscribe<OpenKinksterInteractionsWindow>(this, (msg) =>
+        {
+            if (_createdWindows.FirstOrDefault(p => p is KinksterInteractionsUI ui
+                && string.Equals(ui.Kinkster.User.UID, msg.Kinkster.User.UID, StringComparison.Ordinal)) is { } match)
+            {
+                match.Toggle();
+            }
+            else
+            {
+                var window = _uiFactory.CreateStandaloneKinksterInteractionsUi(msg.Kinkster);
+                _createdWindows.Add(window);
+                _windowSystem.AddWindow(window);
+            }
+        });
     }
 
     /// <summary>

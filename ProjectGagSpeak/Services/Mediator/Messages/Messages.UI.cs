@@ -19,6 +19,9 @@ public enum ToggleType
 /// <summary> Fires once we wish to open the popout permissions menu for a Kinkster pair. </summary>
 public record OpenKinksterSidePanel(Kinkster Kinkster, bool ForceOpen = false) : MessageBase;
 
+/// <summary> Fires when we wish to open or toggle a standalone interactions window for a Kinkster pair. </summary>
+public record OpenKinksterInteractionsWindow(Kinkster Kinkster) : MessageBase;
+
 /// <summary> Fires whenever we need to toggle the UI. </summary>
 public record UiToggleMessage(Type UiType, ToggleType ToggleType = ToggleType.Toggle) : MessageBase;
 

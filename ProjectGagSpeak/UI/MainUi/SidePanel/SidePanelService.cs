@@ -51,11 +51,11 @@ public class KinksterInfoCache : ISidePanelCache, IDisposable
     private readonly MainHub _hub;
 
     private HypnoEffectEditor _hypnoEditor;
-    public KinksterInfoCache(ILogger log, MainHub hub, Kinkster kinkster, HypnoEffectManager hypno, TutorialService guides)
+    public KinksterInfoCache(ILogger log, MainHub hub, Kinkster kinkster, HypnoEffectManager hypno, TutorialService guides, string effectEditorId = "KinksterEffectEditor")
     {
         _log = log;
         _hub = hub;
-        _hypnoEditor = new HypnoEffectEditor("KinksterEffectEditor", hypno, guides);
+        _hypnoEditor = new HypnoEffectEditor(effectEditorId, hypno, guides);
 
         UpdateKinkster(kinkster);
     }
@@ -88,6 +88,8 @@ public class KinksterInfoCache : ISidePanelCache, IDisposable
     public float ApplyDuration = 0;
     public float ApplyVibeDur = 0;
     public float TmpVibeDur = -1;
+    public float ShockerDuration = 0.1f;
+    public int ShockerIntensity = 10;
 
     // Readonly Publics
     public string DisplayName => Kinkster.GetNickAliasOrUid();
@@ -207,6 +209,8 @@ public class KinksterInfoCache : ISidePanelCache, IDisposable
         ApplyDuration = 0.1f;
         ApplyVibeDur = 0.1f;
         TmpVibeDur = 0.1f;
+        ShockerDuration = 0.1f;
+        ShockerIntensity = 10;
     }
 
     // Try to push all the below methods into seperate classes that call them or something.

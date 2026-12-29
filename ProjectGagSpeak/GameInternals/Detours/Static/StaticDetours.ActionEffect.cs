@@ -1,6 +1,8 @@
+using CkCommons;
 using Dalamud.Hooking;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using GagSpeak.GameInternals.Structs;
+using GagSpeak.Services.Mediator;
 using ActionEffectHandler = FFXIVClientStructs.FFXIV.Client.Game.Character.ActionEffectHandler;
 
 namespace GagSpeak.GameInternals.Detours;
@@ -43,6 +45,9 @@ public unsafe partial class StaticDetours
 
             if (affectedTargets.Count > 0)
                 _triggerHandler.OnActionEffectEvent(affectedTargets);
+
+            if (affectedTargets.Any(x => x.Type is LimitedActionEffectType.Knockback && x.TargetID == PlayerData.GameObjectId))
+                Mediator.Publish(new ClientKnockedBack());
         }
         catch (Bagagwa e)
         {

@@ -251,24 +251,24 @@ public class KinkPlateLight
         statsPos.X += achievementWidth + spacing;
         statsPos.Y += 2f;
         ImGui.SetCursorScreenPos(statsPos);
-        var color = hoveringReport && (KeyMonitor.CtrlPressed() && KeyMonitor.ShiftPressed())
-            ? ImGui.GetColorU32(ImGuiColors.DalamudRed) 
-            : hoveringReport ? ImGui.GetColorU32(ImGuiColors.DalamudGrey)
-                             : ImGui.GetColorU32(ImGuiColors.DalamudGrey3);
+        var ctrlAndShiftPressed = KeyMonitor.CtrlPressed() && KeyMonitor.ShiftPressed();
+        var color = hoveringReport && ctrlAndShiftPressed
+                        ? ImGui.GetColorU32(ImGuiColors.DalamudRed) 
+                        : hoveringReport ? ImGui.GetColorU32(ImGuiColors.DalamudGrey)
+                            : ImGui.GetColorU32(ImGuiColors.DalamudGrey3);
         using (Svc.PluginInterface.UiBuilder.IconFontFixedWidthHandle.Push())
         {
             drawList.AddText(statsPos, color, FAI.Flag.ToIconString());
         }
         ImGui.SetCursorScreenPos(statsPos);
-        using (ImRaii.Disabled(!KeyMonitor.CtrlPressed() || !KeyMonitor.ShiftPressed()))
-        {
-            if (ImGui.InvisibleButton($"ReportKinkPlate##ReportKinkPlate" + userData.UID, CloseButtonSize))
-                _mediator.Publish(new OpenReportUIMessage(ReportKind.Profile, userData, null, null));
 
+        if (ImGui.InvisibleButton($"ReportKinkPlate##ReportKinkPlate" + userData.UID, CloseButtonSize) && ctrlAndShiftPressed)
+        {
+                _mediator.Publish(new OpenReportUIMessage(ReportKind.Profile, userData, null, null));
         }
         CkGui.AttachTooltip("Report " + displayName + "'s KinkPlate™" +
-            "--SEP--Press CTRL+SHIFT to report.\n" +
-            "(Opens Report Submission Window)");
+                            "--SEP--Press CTRL+SHIFT to report.\n" +
+                            "(Opens Report Submission Window)");
 
         return ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled);
     }

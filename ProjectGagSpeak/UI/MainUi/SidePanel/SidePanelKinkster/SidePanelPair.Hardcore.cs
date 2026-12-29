@@ -323,7 +323,7 @@ public partial class SidePanelPair
 
         ImUtf8.SameLineInner();
         ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
-        ImGui.DragInt($"##ward", ref cache.Address.Ward, .5f, 1, 30, "Ward %d");
+        ImGui.DragInt($"##ward", ref cache.Address.Ward, .5f, 1, 30, "Ward %d", ImGuiSliderFlags.AlwaysClamp);
         CkGui.AttachTooltip($"The Ward {dispName} will be confined to.");
 
         var propType = cache.Address.PropertyType;

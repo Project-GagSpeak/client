@@ -77,7 +77,6 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
         _events.Subscribe(UnlocksEvent.ClientOneHp, () => (ClientAchievements.SaveData[Achievements.BoundgeeJumping.Id] as ConditionalAchievement)?.CheckCompletion());
         _events.Subscribe<InputChannel, string>(UnlocksEvent.GaggedChatSent, OnClientGaggedChatMessage);
         _events.Subscribe<Kinkster, InputChannel, string>(UnlocksEvent.KinksterGaggedChatSent, OnKinksterGaggedChatMessage);
-        _events.Subscribe(UnlocksEvent.TutorialCompleted, () => (ClientAchievements.SaveData[Achievements.TutorialComplete.Id] as ProgressAchievement)?.IncrementProgress());
         _events.Subscribe(UnlocksEvent.PairAdded, OnPairAdded);
         _events.Subscribe(UnlocksEvent.PresetApplied, () => (ClientAchievements.SaveData[Achievements.BoundaryRespecter.Id] as ProgressAchievement)?.IncrementProgress());
         _events.Subscribe(UnlocksEvent.GlobalSent, () => (ClientAchievements.SaveData[Achievements.HelloKinkyWorld.Id] as ProgressAchievement)?.IncrementProgress());
@@ -93,8 +92,11 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
         Mediator.Subscribe<PlayerLatestActiveItems>(this, (msg) => OnCharaOnlineCleanupForLatest(msg.User, msg.GagsInfo, msg.RestrictionsInfo, msg.RestraintInfo));
         Mediator.Subscribe<KinksterRendered>(this, _ => OnPairVisible());
         Mediator.Subscribe<CommendationsIncreasedMessage>(this, (msg) => OnCommendationsGiven(msg.amount));
+        Mediator.Subscribe<ConnectedMessage>(this, _ => (ClientAchievements.SaveData[Achievements.TutorialComplete.Id] as ProgressAchievement)?.IncrementProgress());
 
         Mediator.Subscribe<EmoteDetected>(this, _ => OnEmoteExecuted(_.ID, _.CallerAddr, _.TargetAddr));
+        Mediator.Subscribe<ClientKnockedBack>(this, _ => OnClientKnockedBack());
+        Mediator.Subscribe<HcStateCacheChanged>(this, _ => (ClientAchievements.SaveData[Achievements.BlindLeadingTheBlind.Id] as ConditionalAchievement)?.CheckCompletion());
 
         Mediator.Subscribe<GPoseStartMessage>(this, _ => (ClientAchievements.SaveData[Achievements.SayMmmph.Id] as ConditionalProgressAchievement)?.BeginConditionalTask());
         Mediator.Subscribe<GPoseEndMessage>(this, _ => (ClientAchievements.SaveData[Achievements.SayMmmph.Id] as ConditionalProgressAchievement)?.FinishConditionalTask());
@@ -142,7 +144,6 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
         _events.Unsubscribe(UnlocksEvent.ClientSlain, () => (ClientAchievements.SaveData[Achievements.BadEndHostage.Id] as ConditionalAchievement)?.CheckCompletion());
         _events.Unsubscribe<InputChannel, string>(UnlocksEvent.GaggedChatSent, OnClientGaggedChatMessage);
         _events.Unsubscribe<Kinkster, InputChannel, string>(UnlocksEvent.KinksterGaggedChatSent, OnKinksterGaggedChatMessage);
-        _events.Unsubscribe(UnlocksEvent.TutorialCompleted, () => (ClientAchievements.SaveData[Achievements.TutorialComplete.Id] as ProgressAchievement)?.CheckCompletion());
         _events.Unsubscribe(UnlocksEvent.PairAdded, OnPairAdded);
         _events.Unsubscribe(UnlocksEvent.PresetApplied, () => (ClientAchievements.SaveData[Achievements.BoundaryRespecter.Id] as ProgressAchievement)?.IncrementProgress());
         _events.Unsubscribe(UnlocksEvent.GlobalSent, () => (ClientAchievements.SaveData[Achievements.HelloKinkyWorld.Id] as ProgressAchievement)?.IncrementProgress());
@@ -549,7 +550,7 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
     {
         if (state is NewState.Enabled)
         {
-            // nothing for applied yet.
+            (ClientAchievements.SaveData[Achievements.BlindLeadingTheBlind.Id] as ConditionalAchievement)?.CheckCompletion();
         }
         else if (state is NewState.Locked)
         {
@@ -685,6 +686,7 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
     {
         if (state is NewState.Enabled)
         {
+            (ClientAchievements.SaveData[Achievements.BlindLeadingTheBlind.Id] as ConditionalAchievement)?.CheckCompletion();
             // if we enabled a set on someone else
             if (enactor == MainHub.UID)
             {
@@ -950,6 +952,7 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
 
             // Handle tracking for all achievements that we need to initialize the follow command on another pair for.
             (ClientAchievements.SaveData[Achievements.AllTheCollarsOfTheRainbow.Id] as ProgressAchievement)?.IncrementProgress();
+            (ClientAchievements.SaveData[Achievements.BlindLeadingTheBlind.Id] as ConditionalAchievement)?.CheckCompletion();
 
             // Handle the tracking start for the pair we just forced to follow, using our affectedUID as the item to track.
             // (We do this so that if another pair enacts the disable we still remove it.)
@@ -1136,9 +1139,9 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
                     (ClientAchievements.SaveData[Achievements.VulnerableVibrations.Id] as ConditionalAchievement)?.CheckCompletion();
                 break;
 
-            case 105: // Stroke
-                if (callerObj->ObjectIndex is 0 && targetObj != null && targetObj->ObjectIndex is 0)
-                    (ClientAchievements.SaveData[Achievements.ProlificPetter.Id] as ConditionalAchievement)?.CheckCompletion();
+            case 105: // Pet
+                if (callerObj->ObjectIndex is 0 && targetObj != null && targetObj->ObjectIndex is not 0)
+                    (ClientAchievements.SaveData[Achievements.ProlificPetter.Id] as ConditionalProgressAchievement)?.CheckTaskProgress();
                 break;
 
             case 111: // Slap
@@ -1262,44 +1265,9 @@ public class AchievementEventHandler : DisposableMediatorSubscriberBase
         (ClientAchievements.SaveData[Achievements.ChainsCantHoldMe.Id] as ConditionalProgressAchievement)?.CheckTaskProgress(1);
     }
 
-
-    //// We need to check for knockback effects in gold sacuer. (Turned off for now, action effects not currently binded to events.
-    //private void OnActionEffectEvent(List<ActionEffectEntry> actionEffects)
-    //{
-
-    //    // Check if client player is null
-    //    if (!PlayerData.IsPresent)
-    //        return;
-
-    //    // Return if not in the gold saucer
-    //    if (PlayerContent.TerritoryID is not 144)
-    //        return;
-
-    //    // Check if the GagReflex achievement is already completed
-    //    var gagReflexAchievement = ClientAchievements.SaveData[Achievements.GagReflex.Id] as ProgressAchievement;
-    //    if (gagReflexAchievement is null || gagReflexAchievement.IsCompleted)
-    //    {
-    //        Logger.LogInformation("GagReflex achievement is already completed or is null");
-    //        return;
-    //    }
-
-    //    Logger.LogInformation("Current State: [GateDirectorValid]: " + Content.GateDirectorIsValid
-    //        + " [GateType]: " + Content.GetActiveGate()
-    //        + " [Flags]: " + Content.GetGateFlags()
-    //        + " [InGateWithKB] " + Content.IsInGateWithKnockback());
-
-    //    // Check if the player is in a gate with knockback
-    //    if (!Content.IsInGateWithKnockback())
-    //    {
-    //        Logger.LogInformation("Player is not in a gate with knockback");
-    //        return;
-    //    }
-
-    //    // Check if any effects were a knockback effect targeting the local player
-    //    if (actionEffects.Any(x => x.Type == LimitedActionEffectType.Knockback && x.TargetID == PlayerData.ObjectId))
-    //    {
-    //        // Increment progress if the achievement is not yet completed
-    //        gagReflexAchievement.IncrementProgress();
-    //    }
-    //}
+    private void OnClientKnockedBack()
+    {
+        if (PlayerContent.TerritoryID is 144 && (_gags.ServerGagData?.IsGagged() ?? false) && Content.IsInGateWithKnockback())
+            (ClientAchievements.SaveData[Achievements.GagReflex.Id] as ProgressAchievement)?.IncrementProgress();
+    }
 }

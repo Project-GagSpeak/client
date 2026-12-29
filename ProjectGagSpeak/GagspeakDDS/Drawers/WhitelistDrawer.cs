@@ -195,6 +195,7 @@ public sealed class WhitelistDrawer : DynamicDrawer<Kinkster>
     private float DrawRightButtons(IDynamicLeaf<Kinkster> leaf, DynamicFlags flags)
     {
         var interactionsSize = CkGui.IconButtonSize(FAI.ChevronRight);
+        var windowBtnSize = CkGui.IconButtonSize(FAI.ArrowUpRightFromSquare);
         var windowEndX = ImGui.GetWindowContentRegionMin().X + CkGui.GetWindowContentRegionWidth();
         var currentRightSide = windowEndX - interactionsSize.X;
 
@@ -203,6 +204,13 @@ public sealed class WhitelistDrawer : DynamicDrawer<Kinkster>
         {
             if (CkGui.IconButton(FAI.ChevronRight, inPopup: true))
                 _stickyService.ForInteractions(leaf.Data);
+            CkGui.AttachTooltip($"Open {leaf.Data.GetNickAliasOrUid()} in Side Panel");
+
+            currentRightSide -= windowBtnSize.X;
+            ImGui.SameLine(currentRightSide);
+            if (CkGui.IconButton(FAI.ArrowUpRightFromSquare, inPopup: true))
+                _mediator.Publish(new OpenKinksterInteractionsWindow(leaf.Data));
+            CkGui.AttachTooltip($"Open {leaf.Data.GetNickAliasOrUid()}'s Interactions Window");
 
             currentRightSide -= interactionsSize.X;
             ImGui.SameLine(currentRightSide);
