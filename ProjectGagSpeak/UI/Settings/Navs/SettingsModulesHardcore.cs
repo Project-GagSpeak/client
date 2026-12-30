@@ -155,6 +155,8 @@ public class SettingsModulesHardcore
                 _config.Data.ArousalGcdDelay, v => _config.Data.ArousalGcdDelay = v, !globalArousal || ArousalService.DoGcdDelay);
             // Blur is not implemented yet, so its toggle stays disabled.
             DrawArousalToggle(GSLoc.Settings.Options.ArousalBlur, GSLoc.Settings.Options.ArousalBlurTT, false, _ => { }, true);
+            DrawArousalToggle(GSLoc.Settings.Options.ArousalAffectsEscape, GSLoc.Settings.Options.ArousalAffectsEscapeTT, 
+                              _config.Data.ArousalAffectsEscaping, v => _config.Data.ArousalAffectsEscaping = v, !globalArousal || _escape is { HardcoreEscapeEnabled: true, CanDisable: false });
         }
 
         if (CkGuiUtils.EnumCombo(GSLoc.Settings.Options.ArousalStageAlerts, 150f, _config.Data.ArousalStageAlerts, out var newAlert))

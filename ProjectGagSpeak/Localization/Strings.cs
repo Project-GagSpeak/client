@@ -1214,7 +1214,10 @@ namespace GagSpeak.Localization
         public readonly string ArousalBuildTimeTT = Loc.Localize("MainOptions_ArousalBuildTimeTT", "How long a strong gag and strong restraint set take to fully arouse you. Stronger setups are faster, lighter ones slower.--SEP--Can't be changed while arousal is affecting you.");
         public readonly string ArousalDecayTime = Loc.Localize("MainOptions_ArousalDecayTime", "Calm-down Time");
         public readonly string ArousalDecayTimeTT = Loc.Localize("MainOptions_ArousalDecayTimeTT", "How long it takes to fully calm down once you're no longer wearing anything arousing.--SEP--Can't be changed while arousal is affecting you.");
-
+        public readonly string ArousalAffectsEscape = Loc.Localize("MainOptions_ArousalAffectsEscape", "Hardcore Escape");
+        public readonly string ArousalAffectsEscapeTT = Loc.Localize("MainOptions_ArousalAffectsEscapeTT",
+                                                                     "Higher arousal makes escaping restraints more difficult--SEP--Requires Hardcore Escape enabled, and cannot be turned off under the same conditions as Hardcore Escape");
+        
         public readonly string GagPadlockTimer = Loc.Localize("MainOptions_GagPadlockTimer", "Expired Timer Gag Removal");
         public readonly string GagPadlockTimerTT = Loc.Localize("MainOptions_GagPadlockTimerTT", "Automatically removes locked gags when the timer expires.");
 

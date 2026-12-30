@@ -26,6 +26,7 @@ public class HardcoreEscapeService : DisposableMediatorSubscriberBase
     private readonly GagRestrictionManager _gags;
     private readonly RestraintManager _restraint;
     private readonly RestrictionManager _restrictions;
+    private readonly ArousalService _arousal;
     private readonly Random _rand = new();
 
     private readonly int[] _gagTightness = [-1, -1, -1];
@@ -39,7 +40,7 @@ public class HardcoreEscapeService : DisposableMediatorSubscriberBase
 
     public HardcoreEscapeService(
         ILogger<HardcoreEscapeService> logger, MainConfig config, TraitsCache traits, GagspeakMediator mediator,
-        GagRestrictionManager gags, RestraintManager restraint, RestrictionManager restrictions)
+        GagRestrictionManager gags, RestraintManager restraint, RestrictionManager restrictions, ArousalService arousal)
         : base(logger, mediator)
     {
         _logger = logger;
@@ -48,6 +49,7 @@ public class HardcoreEscapeService : DisposableMediatorSubscriberBase
         _gags = gags;
         _restraint = restraint;
         _restrictions = restrictions;
+        _arousal = arousal;
 
         Mediator.Subscribe<GagStateChanged>(this, e =>
         {
@@ -298,6 +300,13 @@ public class HardcoreEscapeService : DisposableMediatorSubscriberBase
                 difficultyMultiplier += 2;
             if (_traits.FinalTraits.HasFlag(Traits.Weighty))
                 difficultyMultiplier += 1;
+        }
+        
+        // check current arousal, apply a small multiplier based on factor
+        var arousalPercent = ArousalService.ArousalPercent;
+        if (arousalPercent > 0 && _config.Data.ArousalAffectsEscaping)
+        {
+            difficultyMultiplier = (int)((1 + arousalPercent) * difficultyMultiplier);
         }
 
         // When arms are restricted, escaping from other items is much more challenging

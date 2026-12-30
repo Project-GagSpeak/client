@@ -123,6 +123,7 @@ public class MainConfigData : IAudioConfigData
     public bool ArousalBlush { get; set; } = true;
     public bool ArousalGcdDelay { get; set; } = true;
     public AlertLocation ArousalStageAlerts { get; set; } = AlertLocation.Toast;
+    public bool ArousalAffectsEscaping { get; set; } = true;
     public HypnoticEffect? HypnoEffectInfo { get; set; } = null;
     public string? Base64CustomImageData { get; set; } = null;
 
@@ -257,6 +258,7 @@ public class MainConfig : IHybridSavable, IAudioConfig<MainConfigData>, IDisposa
     }
 
     public MainConfigData Data { get; private set; } = new();
+    
 
     public static LogLevel LogLevel = LogLevel.Trace;
     public static HashSet<LogFilter> LogFilters = [.. GsLogFilters.Recommended];
